@@ -1,0 +1,369 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>第4章主动扫描作业：curl 的五种典型用法 | 咕噜噜的博客</title><meta name="author" content="gulululu"><meta name="copyright" content="gulululu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="第4章主动扫描作业：curl 的五种典型用法 作业内容：任意使用 curl，截图记录发布 blog。   一、curl 是什么curl（Client URL）是一个命令行下的数据传输工具，支持 HTTP、HTTPS、FTP 等二十多种协议。它的定位很朴素：在终端里直接对目标发一个请求，然后把对方原原本本的回答打出来。 第 4 章讲主动扫描，核心思路是”给目标发特制数据包，再看目标的反应”。浏览器会">
+<meta property="og:type" content="article">
+<meta property="og:title" content="第4章主动扫描作业：curl 的五种典型用法">
+<meta property="og:url" content="https://gulululu1734.github.io/2026/11/02/%E7%AC%AC4%E7%AB%A0%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F%E4%BD%9C%E4%B8%9A-curl%E7%9A%84%E4%BA%94%E7%A7%8D%E5%85%B8%E5%9E%8B%E7%94%A8%E6%B3%95/index.html">
+<meta property="og:site_name" content="咕噜噜的博客">
+<meta property="og:description" content="第4章主动扫描作业：curl 的五种典型用法 作业内容：任意使用 curl，截图记录发布 blog。   一、curl 是什么curl（Client URL）是一个命令行下的数据传输工具，支持 HTTP、HTTPS、FTP 等二十多种协议。它的定位很朴素：在终端里直接对目标发一个请求，然后把对方原原本本的回答打出来。 第 4 章讲主动扫描，核心思路是”给目标发特制数据包，再看目标的反应”。浏览器会">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://gulululu1734.github.io/img/butterfly-icon.png">
+<meta property="article:published_time" content="2026-11-02T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-05T16:57:45.931Z">
+<meta property="article:author" content="gulululu">
+<meta property="article:tag" content="HTTP">
+<meta property="article:tag" content="curl">
+<meta property="article:tag" content="主动扫描">
+<meta property="article:tag" content="渗透测试">
+<meta property="article:tag" content="网络工具">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gulululu1734.github.io/img/butterfly-icon.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "第4章主动扫描作业：curl 的五种典型用法",
+  "url": "https://gulululu1734.github.io/2026/11/02/%E7%AC%AC4%E7%AB%A0%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F%E4%BD%9C%E4%B8%9A-curl%E7%9A%84%E4%BA%94%E7%A7%8D%E5%85%B8%E5%9E%8B%E7%94%A8%E6%B3%95/",
+  "image": "https://gulululu1734.github.io/img/butterfly-icon.png",
+  "datePublished": "2026-11-02T12:00:00.000Z",
+  "dateModified": "2026-12-05T16:57:45.931Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "gulululu",
+      "url": "https://gulululu1734.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://gulululu1734.github.io/2026/11/02/%E7%AC%AC4%E7%AB%A0%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F%E4%BD%9C%E4%B8%9A-curl%E7%9A%84%E4%BA%94%E7%A7%8D%E5%85%B8%E5%9E%8B%E7%94%A8%E6%B3%95/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '第4章主动扫描作业：curl 的五种典型用法',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">8</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">28</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">咕噜噜的博客</span></a><a class="nav-page-title" href="/"><span class="site-name">第4章主动扫描作业：curl 的五种典型用法</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">第4章主动扫描作业：curl 的五种典型用法</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-02T12:00:00.000Z" title="发表于 2026-11-02 20:00:00">2026-11-02</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-05T16:57:45.931Z" title="更新于 2026-12-06 00:57:45">2026-12-06</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="第4章主动扫描作业：curl-的五种典型用法"><a href="#第4章主动扫描作业：curl-的五种典型用法" class="headerlink" title="第4章主动扫描作业：curl 的五种典型用法"></a>第4章主动扫描作业：curl 的五种典型用法</h1><blockquote>
+<p>作业内容：任意使用 curl，截图记录发布 blog。</p>
+</blockquote>
+<hr>
+<h2 id="一、curl-是什么"><a href="#一、curl-是什么" class="headerlink" title="一、curl 是什么"></a>一、curl 是什么</h2><p>curl（Client URL）是一个命令行下的数据传输工具，支持 HTTP、HTTPS、FTP 等二十多种协议。它的定位很朴素：<strong>在终端里直接对目标发一个请求，然后把对方原原本本的回答打出来</strong>。</p>
+<p>第 4 章讲主动扫描，核心思路是”给目标发特制数据包，再看目标的反应”。浏览器会替我们隐藏掉大量细节（自动加请求头、自动跟随跳转、自动存 Cookie），而 curl 把这些都摊开在你面前——想看什么就加什么参数，正好是理解”请求&#x2F;响应”最合适的工具。</p>
+<p>实验环境：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>攻击机</td>
+<td>Kali Linux 2026.2，curl 8.20.0</td>
+</tr>
+<tr>
+<td>测试对象</td>
+<td>百度、自己的博客（gulululu1734.github.io）、本机皮卡丘靶场（172.20.10.10）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="二、看响应头：-I"><a href="#二、看响应头：-I" class="headerlink" title="二、看响应头：-I"></a>二、看响应头：<code>-I</code></h2><p><code>-I</code>（<code>--head</code>）只发 HEAD 请求，拿回响应头，不下载正文。判断”对方是不是活着、跑的是什么服务”最快的方式。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -I https://www.baidu.com</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/curl1.png" alt="curl -I 查看百度响应头"></p>
+<p><em>图 1：HTTP&#x2F;1.1 200 OK，<code>Server: bfe</code> 是百度自研的前端接入层，<code>Set-Cookie</code> 里能看到它下发的两个跟踪 Cookie</em></p>
+<p>从响应头能读出的信息：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>HTTP/1.1 200 OK</code></td>
+<td>协议版本 + 状态码，200 表示请求成功</td>
+</tr>
+<tr>
+<td><code>Server</code></td>
+<td>服务端软件，这里暴露了 bfe</td>
+</tr>
+<tr>
+<td><code>Content-Type</code></td>
+<td>返回内容的类型，text&#x2F;html 表示是网页</td>
+</tr>
+<tr>
+<td><code>Set-Cookie</code></td>
+<td>服务器让浏览器保存的 Cookie，后续请求要带上它</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="三、检查自己的站点：curl-I-的实用场景"><a href="#三、检查自己的站点：curl-I-的实用场景" class="headerlink" title="三、检查自己的站点：curl -I 的实用场景"></a>三、检查自己的站点：<code>curl -I</code> 的实用场景</h2><p>博客刚部署完，用 curl 看一眼比开浏览器更快，还能确认 CDN 缓存有没有生效。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -I https://gulululu1734.github.io/</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/curl2.png" alt="curl -I 检查博客"></p>
+<p><em>图 2：HTTP&#x2F;2 200，<code>server: GitHub.com</code>，<code>x-github-edge-region: southeastasia</code> 说明命中了东南亚节点</em></p>
+<p>这一条顺带解释了第一章遗留的疑问：GitHub Pages 前面挂的是 Fastly 的 CDN（<code>x-served-by</code>、<code>x-cache</code>、<code>age</code> 都是它的标记），所以拿到的 <code>last-modified</code> 和 <code>date</code> 都是 CDN 的缓存时间，不是源站时间。</p>
+<hr>
+<h2 id="四、看完整交互过程：-v"><a href="#四、看完整交互过程：-v" class="headerlink" title="四、看完整交互过程：-v"></a>四、看完整交互过程：<code>-v</code></h2><p><code>-v</code>（verbose）会把连接建立、请求头、响应头全部打印出来，但正文会刷屏，所以配合 <code>-o /dev/null</code> 把正文丢掉，只留下”对话记录”。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -v -o /dev/null http://172.20.10.10/pikachu/</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/curl3.png" alt="curl -v 详细过程"></p>
+<p><em>图 3：<code>&gt;</code> 开头是 curl 发出去的请求，<code>&lt;</code> 开头是服务器回来的响应</em></p>
+<p>这条输出在渗透测试里的价值很高，几个关键行：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">* Trying 172.20.10.10:80...</span><br><span class="line">* Established connection to 172.20.10.10 (172.20.10.10 port 80) from 172.20.10.2 port 60700</span><br><span class="line">&gt; GET /pikachu/ HTTP/1.1</span><br><span class="line">&gt; Host: 172.20.10.10</span><br><span class="line">&gt; User-Agent: curl/8.20.0</span><br><span class="line">&lt; HTTP/1.1 200 OK</span><br><span class="line">&lt; Server: Apache/2.4.39 (Win64) OpenSSL/1.1.1b mod_fcgid/2.3.9a mod_log_rotate/1.02</span><br><span class="line">&lt; X-Powered-By: PHP/7.3.4</span><br></pre></td></tr></table></figure>
+
+<p><code>Server</code> 和 <code>X-Powered-By</code> 直接把 <strong>Apache 2.4.39 + PHP 7.3.4</strong> 报了出来——这就是主动扫描里的”服务指纹”，和 nmap 的 <code>-sV</code> 是同一个目的，只是 curl 看得更细。</p>
+<hr>
+<h2 id="五、下载并保存：-o-和-w"><a href="#五、下载并保存：-o-和-w" class="headerlink" title="五、下载并保存：-o 和 -w"></a>五、下载并保存：<code>-o</code> 和 <code>-w</code></h2><p><code>-o</code> 把响应体写进文件，<code>-w</code> 在请求结束后按模板打印统计信息，<code>-s</code> 关掉进度条。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">curl -o /tmp/pikachu.html -s -w <span class="string">&quot;HTTP %&#123;http_code&#125;  size=%&#123;size_download&#125; bytes\n&quot;</span> http://172.20.10.10/pikachu/</span><br><span class="line"><span class="built_in">ls</span> -lh /tmp/pikachu.html</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/curl4.png" alt="curl 下载并统计"></p>
+<p><em>图 4：状态码 200，下载 35389 字节，落盘文件 35K</em></p>
+<p><code>-w</code> 支持的变量不少，常用的有 <code>%{http_code}</code>（状态码）、<code>%{size_download}</code>（下载字节数）、<code>%{time_total}</code>（总耗时）、<code>%{remote_ip}</code>（实际连到的 IP）。写批量探测脚本时，靠它一行就能输出结果表格。</p>
+<hr>
+<h2 id="六、提交表单：-X-POST-和-d"><a href="#六、提交表单：-X-POST-和-d" class="headerlink" title="六、提交表单：-X POST 和 -d"></a>六、提交表单：<code>-X POST</code> 和 <code>-d</code></h2><p><code>-d</code> 用来带请求体，默认会把 <code>Content-Type</code> 设成 <code>application/x-www-form-urlencoded</code>，正好是网页表单的格式。皮卡丘的暴力破解关卡就是一个没有验证码的登录表单，用 curl 可以手工提交一次：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">curl -s -i -X POST -d <span class="string">&quot;username=admin&amp;password=123456&amp;submit=Login&quot;</span> \</span><br><span class="line">  http://172.20.10.10/pikachu/vul/burteforce/bf_form.php | sed -n <span class="string">&quot;1,18p&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/curl5.png" alt="curl POST 提交表单"></p>
+<p><em>图 5：一次 POST 请求的完整往返，状态码 200，服务器返回登录页面的 HTML</em></p>
+<p><code>-i</code> 让 curl 把响应头一起打出来，所以能看到：</p>
+<ul>
+<li><code>Set-Cookie: PHPSESSID=...</code> —— 登录状态是挂在会话上的</li>
+<li><code>Expires: Thu, 19 Nov 1981 08:52:00 GMT</code> —— PHP 会话的经典特征，浏览器看到这个时间就知道别缓存</li>
+<li>返回内容里 <code>&lt;title&gt;Get the pikachu&lt;/title&gt;</code> —— 还是原来的页面</li>
+</ul>
+<p>这一次请求并没有登录成功（密码是错的），但它恰好说明了暴力破解的原理：<strong>把这条命令放进循环、换不同的密码反复发，看哪一次的响应和别的不一样</strong>。Burp 的 Intruder、hydra 的表单爆破，底下干的都是这件事。</p>
+<hr>
+<h2 id="七、参数速查"><a href="#七、参数速查" class="headerlink" title="七、参数速查"></a>七、参数速查</h2><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-I</code></td>
+<td>只取响应头（HEAD 请求）</td>
+</tr>
+<tr>
+<td><code>-i</code></td>
+<td>输出里带上响应头</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>显示完整交互过程</td>
+</tr>
+<tr>
+<td><code>-o 文件</code></td>
+<td>把正文保存到指定文件</td>
+</tr>
+<tr>
+<td><code>-O</code></td>
+<td>用 URL 里的文件名保存</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>静默模式，隐藏进度条和错误提示</td>
+</tr>
+<tr>
+<td><code>-L</code></td>
+<td>自动跟随 3xx 跳转</td>
+</tr>
+<tr>
+<td><code>-k</code></td>
+<td>忽略 HTTPS 证书错误</td>
+</tr>
+<tr>
+<td><code>-A &quot;UA&quot;</code></td>
+<td>自定义 User-Agent</td>
+</tr>
+<tr>
+<td><code>-b</code> &#x2F; <code>-c</code></td>
+<td>发送 Cookie &#x2F; 保存 Cookie</td>
+</tr>
+<tr>
+<td><code>-d &quot;k=v&quot;</code></td>
+<td>提交表单数据（POST）</td>
+</tr>
+<tr>
+<td><code>-X 方法</code></td>
+<td>指定请求方法</td>
+</tr>
+<tr>
+<td><code>-w &quot;格式&quot;</code></td>
+<td>请求结束后按模板输出统计</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="八、小结"><a href="#八、小结" class="headerlink" title="八、小结"></a>八、小结</h2><ol>
+<li><strong>curl 是”手动挡”的浏览器</strong>。它不替你补请求头、不替你存 Cookie，所以每一个字段都得自己想清楚——这恰恰是理解 HTTP 最快的方式。</li>
+<li><strong>响应头里的信息比正文值钱</strong>。<code>Server</code>、<code>X-Powered-By</code>、<code>Set-Cookie</code> 这些字段，在扫描阶段就是资产指纹，在渗透阶段就是攻击面。</li>
+<li><strong>一条 curl 命令 &#x3D; 一次请求的最小单元</strong>。把它套进循环是爆破，套进脚本是扫描器，Burp 抓到的包本质上也是同一件事。先把 curl 用熟，再看那些工具的界面就不会觉得神秘。</li>
+</ol>
+<blockquote>
+<p>以上请求只针对自己的靶场和公开站点，不涉及任何未授权的测试目标。</p>
+</blockquote>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://gulululu1734.github.io">gulululu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://gulululu1734.github.io/2026/11/02/%E7%AC%AC4%E7%AB%A0%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F%E4%BD%9C%E4%B8%9A-curl%E7%9A%84%E4%BA%94%E7%A7%8D%E5%85%B8%E5%9E%8B%E7%94%A8%E6%B3%95/">https://gulululu1734.github.io/2026/11/02/%E7%AC%AC4%E7%AB%A0%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F%E4%BD%9C%E4%B8%9A-curl%E7%9A%84%E4%BA%94%E7%A7%8D%E5%85%B8%E5%9E%8B%E7%94%A8%E6%B3%95/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://gulululu1734.github.io" target="_blank">咕噜噜的博客</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%B8%97%E9%80%8F%E6%B5%8B%E8%AF%95/">渗透测试</a><a class="post-meta__tags" href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/">主动扫描</a><a class="post-meta__tags" href="/tags/curl/">curl</a><a class="post-meta__tags" href="/tags/HTTP/">HTTP</a><a class="post-meta__tags" href="/tags/%E7%BD%91%E7%BB%9C%E5%B7%A5%E5%85%B7/">网络工具</a></div><div class="post-share"><div class="social-share" data-image="/img/butterfly-icon.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/11/02/%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC%E4%B8%8E%E7%9A%AE%E5%8D%A1%E4%B8%98%E9%9D%B6%E5%9C%BA%E6%90%AD%E5%BB%BA/" title="笑脸漏洞检测PoC与皮卡丘靶场搭建"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">笑脸漏洞检测PoC与皮卡丘靶场搭建</div></div><div class="info-2"><div class="info-item-1">第5章漏洞扫描作业：笑脸漏洞检测 PoC 与皮卡丘靶场搭建 作业内容：① 完成笑脸漏洞检测 PoC（Python 即可），源码截图、测试过程记入 blog；② 小组讨论完成皮卡丘靶场搭建（个人开始尝试通关），过程记入 blog；③ 高阶要求：通过分析源码，总结漏洞成因，如何修复？   一、笑脸漏洞原理笑脸漏洞（Smiley Face Backdoor）是指 vsftpd 2.3.4 中被人为植入的一个后门漏洞，编号 CVE-2011-2523。 1.1 vsftpd 是什么vsftpd（Very Secure FTP daemon）是一个流行的 FTP 服务器软件。靶机 Metasploitable2 上预装了 vsftpd 2.3.4，其 FTP 服务默认监听 21 端口。 1.2 后门藏在哪在 vsftpd 2.3.4 的源码文件 str.c 中，被人为添加了一行与程序正常功能毫无关系的代码： 1234// str.c 中被植入的后门代码（伪代码示意）if (str_contains(p_str, &quot;:)&quot;) &#123;    vsf_sysutil_e...</div></div></div></a><a class="pagination-related" href="/2026/10/26/QQ%20%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90%EF%BC%88PC%E2%80%93PC%20%E7%AB%AF%E3%80%81PC%E2%80%93%E6%89%8B%E6%9C%BA%E7%AB%AF%EF%BC%89/" title="QQ流量分析"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">QQ流量分析</div></div><div class="info-2"><div class="info-item-1">QQ 流量分析（PC–PC 端、PC–手机端） 分析对象：pc-pc.pcapng（542 包 &#x2F; 19.93 s）、pc-mobile.pcapng（1640 包 &#x2F; 19.51 s）、data.bin　｜　工具：Wireshark 4.6.9 核心结论：QQ 的文件本体走 TCP。PC–PC 是点对点直连且被 TLS 1.3 加密，无法还原；PC–手机 是”在线中转”，用明文 HTTP(8080) 上传到 QQ 文件服务器，可还原。本次已成功恢复 1 个 PNG 文件。 一、总体结论（作业答案核心）   对比项 pc-pc.pcapng（PC–PC 端） pc-mobile.pcapng（PC–手机端）    文件传输协议 TCP（UDP 只跑心跳&#x2F;在线状态） TCP（UDP 只跑心跳&#x2F;信令）   传输方式 点对点直连（P2P）：本机 50468 → 对端 IPv6:443 在线中转：POST 到 QQ 文件服务器 157.148.55.114:8080   加密 &#x2F; 明文 加密：TLS 1.3，应用数据全为密文 明文：HTT...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/11/02/%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC%E4%B8%8E%E7%9A%AE%E5%8D%A1%E4%B8%98%E9%9D%B6%E5%9C%BA%E6%90%AD%E5%BB%BA/" title="笑脸漏洞检测PoC与皮卡丘靶场搭建"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-02</div><div class="info-item-2">笑脸漏洞检测PoC与皮卡丘靶场搭建</div></div><div class="info-2"><div class="info-item-1">第5章漏洞扫描作业：笑脸漏洞检测 PoC 与皮卡丘靶场搭建 作业内容：① 完成笑脸漏洞检测 PoC（Python 即可），源码截图、测试过程记入 blog；② 小组讨论完成皮卡丘靶场搭建（个人开始尝试通关），过程记入 blog；③ 高阶要求：通过分析源码，总结漏洞成因，如何修复？   一、笑脸漏洞原理笑脸漏洞（Smiley Face Backdoor）是指 vsftpd 2.3.4 中被人为植入的一个后门漏洞，编号 CVE-2011-2523。 1.1 vsftpd 是什么vsftpd（Very Secure FTP daemon）是一个流行的 FTP 服务器软件。靶机 Metasploitable2 上预装了 vsftpd 2.3.4，其 FTP 服务默认监听 21 端口。 1.2 后门藏在哪在 vsftpd 2.3.4 的源码文件 str.c 中，被人为添加了一行与程序正常功能毫无关系的代码： 1234// str.c 中被植入的后门代码（伪代码示意）if (str_contains(p_str, &quot;:)&quot;) &#123;    vsf_sysutil_e...</div></div></div></a><a class="pagination-related" href="/2026/10/01/%E6%88%91%E7%9A%84%E7%AC%AC%E4%B8%80%E7%AF%87%E5%8D%9A%E5%AE%A2/" title="网络渗透测试学习记录"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-01</div><div class="info-item-2">网络渗透测试学习记录</div></div><div class="info-2"><div class="info-item-1">网络渗透测试学习记录 学习提醒：渗透测试只能在自己拥有授权的环境下进行，未经授权对任何网站、主机进行扫描、攻击属于违法行为。  今日学习内容 Kali Linux 环境熟悉 虚拟机基础、端口概念 网站本地搭建（Hexo博客）  知识点 localhost：本机回环地址，只在电脑内部访问 端口：程序对外通信的入口，比如本次Hexo使用4000端口 防火墙：控制程序网络访问权限  学习心得搭建Hexo博客可以用来记录渗透测试笔记，整理命令和漏洞原理。  ⚠️法律红线：任何未获得书面授权的渗透、扫描行为，都违反《网络安全法》。  </div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">gulululu</div><div class="author-info-description">记录渗透测试与网络安全学习之路：Kali、CTF、流量分析、实验笔记。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">8</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">28</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/gulululu1734" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%AC%AC4%E7%AB%A0%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F%E4%BD%9C%E4%B8%9A%EF%BC%9Acurl-%E7%9A%84%E4%BA%94%E7%A7%8D%E5%85%B8%E5%9E%8B%E7%94%A8%E6%B3%95"><span class="toc-number">1.</span> <span class="toc-text">第4章主动扫描作业：curl 的五种典型用法</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81curl-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-number">1.1.</span> <span class="toc-text">一、curl 是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E7%9C%8B%E5%93%8D%E5%BA%94%E5%A4%B4%EF%BC%9A-I"><span class="toc-number">1.2.</span> <span class="toc-text">二、看响应头：-I</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E6%A3%80%E6%9F%A5%E8%87%AA%E5%B7%B1%E7%9A%84%E7%AB%99%E7%82%B9%EF%BC%9Acurl-I-%E7%9A%84%E5%AE%9E%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-number">1.3.</span> <span class="toc-text">三、检查自己的站点：curl -I 的实用场景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E7%9C%8B%E5%AE%8C%E6%95%B4%E4%BA%A4%E4%BA%92%E8%BF%87%E7%A8%8B%EF%BC%9A-v"><span class="toc-number">1.4.</span> <span class="toc-text">四、看完整交互过程：-v</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E4%B8%8B%E8%BD%BD%E5%B9%B6%E4%BF%9D%E5%AD%98%EF%BC%9A-o-%E5%92%8C-w"><span class="toc-number">1.5.</span> <span class="toc-text">五、下载并保存：-o 和 -w</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E6%8F%90%E4%BA%A4%E8%A1%A8%E5%8D%95%EF%BC%9A-X-POST-%E5%92%8C-d"><span class="toc-number">1.6.</span> <span class="toc-text">六、提交表单：-X POST 和 -d</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E5%8F%82%E6%95%B0%E9%80%9F%E6%9F%A5"><span class="toc-number">1.7.</span> <span class="toc-text">七、参数速查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E5%B0%8F%E7%BB%93"><span class="toc-number">1.8.</span> <span class="toc-text">八、小结</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/10/%E7%AC%AC5%E7%AB%A0%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F%E4%BD%9C%E4%B8%9A-EasyFileSharing%E8%BF%9C%E7%A8%8B%E6%BA%A2%E5%87%BA%E5%A4%8D%E7%8E%B0/" title="第5章漏洞扫描作业：Easy File Sharing Web Server 远程溢出复现">第5章漏洞扫描作业：Easy File Sharing Web Server 远程溢出复现</a><time datetime="2026-11-10T13:30:00.000Z" title="发表于 2026-11-10 21:30:00">2026-11-10</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/02/%E7%AC%91%E8%84%B8%E6%BC%8F%E6%B4%9E%E6%A3%80%E6%B5%8BPoC%E4%B8%8E%E7%9A%AE%E5%8D%A1%E4%B8%98%E9%9D%B6%E5%9C%BA%E6%90%AD%E5%BB%BA/" title="笑脸漏洞检测PoC与皮卡丘靶场搭建">笑脸漏洞检测PoC与皮卡丘靶场搭建</a><time datetime="2026-11-02T14:30:00.000Z" title="发表于 2026-11-02 22:30:00">2026-11-02</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/02/%E7%AC%AC4%E7%AB%A0%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F%E4%BD%9C%E4%B8%9A-curl%E7%9A%84%E4%BA%94%E7%A7%8D%E5%85%B8%E5%9E%8B%E7%94%A8%E6%B3%95/" title="第4章主动扫描作业：curl 的五种典型用法">第4章主动扫描作业：curl 的五种典型用法</a><time datetime="2026-11-02T12:00:00.000Z" title="发表于 2026-11-02 20:00:00">2026-11-02</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/10/26/QQ%20%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90%EF%BC%88PC%E2%80%93PC%20%E7%AB%AF%E3%80%81PC%E2%80%93%E6%89%8B%E6%9C%BA%E7%AB%AF%EF%BC%89/" title="QQ流量分析">QQ流量分析</a><time datetime="2026-10-26T04:00:00.000Z" title="发表于 2026-10-26 12:00:00">2026-10-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/10/25/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8FZoomEye%E7%B1%BB%E6%90%9C%E7%B4%A2%E5%BC%95%E6%93%8E%E4%B8%8E%E5%AD%90%E5%9F%9F%E5%90%8D%E6%94%B6%E9%9B%86/" title="被动扫描：ZoomEye类搜索引擎与子域名收集">被动扫描：ZoomEye类搜索引擎与子域名收集</a><time datetime="2026-10-25T12:00:00.000Z" title="发表于 2026-10-25 20:00:00">2026-10-25</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By gulululu</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
